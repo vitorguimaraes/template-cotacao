@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cotação Fortaleza - Lisboa</title>
+    <style>
+        :root {
+            --blue: #0a4d8c;
+            --blue2: #083963;
+            --ink: #1f2937;
+            --muted: #64748b;
+            --line: #dfe3e8;
+            --soft: #f8fafc;
+            --light: #84b82a;
+            --standard: #0a9d9d;
+            --success: #167747
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            max-width: 980px;
+            margin: 36px auto;
+            padding: 20px;
+            background: #fff;
+            color: #333;
+            font-family: Arial, sans-serif;
+            line-height: 1.5
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: var(--blue)
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: 30px
+        }
+
+        h2 {
+            margin: 24px 0 10px;
+            font-size: 23px
+        }
+
+        h3 {
+            margin: 20px 0 10px;
+            font-size: 19px
+        }
+
+        button {
+            font: inherit
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .progress {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 24px 0
+        }
+
+        .progress-item {
+            padding: 11px 8px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: #f8fafc;
+            color: #64748b;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition:
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                color 0.2s ease;
+        }
+
+        .progress-item:hover:not(:disabled) {
+            border-color: #94a3b8;
+            background: #f1f5f9;
+        }
+
+        .progress-item:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .progress-item:focus-visible {
+            outline: 3px solid rgba(10, 77, 140, 0.25);
+            outline-offset: 2px;
+        }
+
+        .progress-item.active {
+            border-color: var(--blue);
+            background: #eef6ff;
+            color: var(--blue);
+        }
+
+        .progress-item.done {
+            border-color: #a8d5bc;
+            background: #effaf4;
+            color: var(--success);
+        }
+
+        .page {
+            display: none
+        }
+
+        .page.active {
+            display: block
+        }
+
+        .flight {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 14px 0 20px;
+            padding: 14px;
+            border: 1px solid #dbe5ef;
+            border-left: 5px solid var(--blue);
+            border-radius: 10px;
+            background: var(--soft)
+        }
+
+        .flight span {
+            padding: 8px 12px;
+            border: 1px solid #dbeafe;
+            border-radius: 20px;
+            background: #eef6ff;
+            color: var(--blue);
+            font-size: 14px;
+            font-weight: 700
+        }
+
+        .fares {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin: 20px 0
+        }
+
+        .fare {
+            display: flex;
+            flex-direction: column;
+            border: 2px solid var(--line);
+            border-radius: 13px;
+            background: #fff;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, .07);
+            overflow: hidden;
+            transition: .2s
+        }
+
+        .fare.selected {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(10, 77, 140, .12)
+        }
+
+        .fare-head {
+            padding: 20px 20px 12px
+        }
+
+        .fare-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px
+        }
+
+        .fare-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--ink);
+            font-size: 22px;
+            font-weight: 700
+        }
+
+        .indicator {
+            width: 7px;
+            height: 28px;
+            border-radius: 10px
+        }
+
+        .fare.light .indicator {
+            background: var(--light)
+        }
+
+        .fare.standard .indicator {
+            background: var(--standard)
+        }
+
+        .tag {
+            padding: 5px 9px;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            background: #f3f4f6;
+            color: #4b5563;
+            font-size: 12px;
+            font-weight: 700
+        }
+
+        .fare-price {
+            margin-top: 24px;
+            color: #101f78;
+            font-size: 27px;
+            font-weight: 700
+        }
+
+        .fare-sub {
+            color: #6b7280;
+            font-size: 13px
+        }
+
+        .fare details {
+            margin: 0 20px;
+            border-top: 1px solid #e5e7eb
+        }
+
+        .fare summary {
+            padding: 12px 0;
+            cursor: pointer;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+            list-style: none
+        }
+
+        .fare summary::-webkit-details-marker {
+            display: none
+        }
+
+        .fare summary::after {
+            content: ' ▾'
+        }
+
+        .fare details[open] summary::after {
+            content: ' ▴'
+        }
+
+        .benefits {
+            margin: 0;
+            padding: 0 0 8px;
+            list-style: none
+        }
+
+        .benefits li {
+            display: flex;
+            gap: 9px;
+            margin: 0 0 12px;
+            color: #374151;
+            font-size: 14px
+        }
+
+        .check {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 20px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--standard);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700
+        }
+
+        .light .check {
+            background: #75a522
+        }
+
+        .benefits small {
+            display: block;
+            color: #6b7280
+        }
+
+        .choose {
+            margin: auto 20px 20px;
+            padding: 12px;
+            border: 1px solid var(--blue);
+            border-radius: 9px;
+            background: #fff;
+            color: var(--blue);
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        .choose:hover,
+        .choose.selected {
+            background: var(--blue);
+            color: #fff
+        }
+
+        .choose.selected::before {
+            content: '✓ '
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 26px
+        }
+
+        .btn {
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--blue);
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        .btn:hover {
+            background: var(--blue2)
+        }
+
+        .btn.secondary {
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #334155
+        }
+
+        .btn:disabled {
+            cursor: not-allowed;
+            opacity: .45
+        }
+
+        .selection-note {
+            min-height: 24px;
+            margin-top: 8px;
+            color: var(--success);
+            font-weight: 700
+        }
+
+        .pax-box {
+            margin: 20px 0;
+            padding: 16px;
+            border: 1px solid #dbe5ef;
+            border-radius: 10px;
+            background: var(--soft);
+            text-align: center
+        }
+
+        .counter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 10px
+        }
+
+        .counter button {
+            width: 40px;
+            height: 40px;
+            border: 0;
+            border-radius: 50%;
+            background: var(--blue);
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer
+        }
+
+        .counter span {
+            min-width: 42px;
+            color: var(--blue);
+            font-size: 22px;
+            font-weight: 700
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px
+        }
+
+        .summary-card {
+            padding: 17px;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            background: #fff
+        }
+
+        .summary-card h3 {
+            margin-top: 0
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 8px 0
+        }
+
+        .summary-total {
+            padding-top: 10px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 18px;
+            font-weight: 700
+        }
+
+        .comparison {
+            margin: 20px 0;
+            padding: 18px;
+            border: 1px solid #cfe6d8;
+            border-radius: 11px;
+            background: #f3fbf6
+        }
+
+        .saving {
+            color: var(--success);
+            font-size: 20px;
+            font-weight: 700
+        }
+
+        .warning-saving {
+            color: #9a3412;
+            font-weight: 700
+        }
+
+        .payment-note {
+            margin: 20px 0;
+            padding: 15px;
+            border-left: 5px solid #1976d2;
+            border-radius: 8px;
+            background: #f3f8ff;
+            color: var(--ink)
+        }
+
+        .installments {
+            overflow-x: auto
+        }
+
+        .installments table {
+            width: 100%;
+            min-width: 480px;
+            border-collapse: collapse
+        }
+
+        .installments th,
+        .installments td {
+            padding: 9px;
+            border: 1px solid #ddd;
+            text-align: center
+        }
+
+        .installments th {
+            background: #f5f5f5
+        }
+
+        .installments tbody tr:nth-child(even) {
+            background: #fafafa
+        }
+
+        @media(max-width:760px) {
+            body {
+                margin: 0;
+                padding: 15px
+            }
+
+            .fares,
+            .summary-grid {
+                grid-template-columns: 1fr
+            }
+
+            .progress-item {
+                font-size: 12px
+            }
+
+            .actions {
+                flex-wrap: wrap
+            }
+
+            .btn {
+                flex: 1
+            }
+
+            .flight span {
+                white-space: normal
+            }
+        }
+
+        @media print {
+
+            .progress,
+            .actions,
+            .choose,
+            .counter button {
+                display: none
+            }
+
+            .page {
+                display: block !important
+            }
+
+            .fare {
+                break-inside: avoid
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>✈️ Cotação de viagem para Portugal</h1>
+    <div class="muted">Fortaleza ⇄ Lisboa • 06 a 16 de fevereiro</div>
+    <nav class="progress" aria-label="Etapas da cotação">
+        <button type="button" class="progress-item active" data-step="1">
+            1. Tarifa de ida
+        </button>
+
+        <button type="button" class="progress-item" data-step="2" disabled>
+            2. Tarifa de volta
+        </button>
+
+        <button type="button" class="progress-item" data-step="3" disabled>
+            3. Resumo e pagamento
+        </button>
+    </nav>
+
+    <section class="page active" id="page-1">
+        <h2>🛫 Ida: Fortaleza → Lisboa</h2>
+        <div class="flight">
+            <span>🗓️ Sáb., 06 de fev.</span>
+            <span>🛫 07:10 → 🛬 17:15</span>
+            <span>🕒7h05</span>
+            <span>✈️ Voo direto</span>
+            <span>⚡ Mais rápido</span>
+            <span>💰 Mais econômica</span>
+        </div>
+        <div class="fares" id="fares-ida"></div>
+        <div class="selection-note" id="note-ida"></div>
+        <div class="actions"><span></span><button class="btn" id="next-ida" disabled>Continuar para a volta</button>
+        </div>
+    </section>
+
+    <section class="page" id="page-2">
+        <h2>🛬 Volta: Lisboa → Fortaleza</h2>
+        <div class="flight">
+            <span>🗓️ Ter., 16 de fev.</span>
+            <span>🛫 18:35 → 🛬 22:55</span>
+            <span>🕒7h20</span>
+            <span>✈️ Voo direto</span>
+            <span>⚡ Mais rápido</span>
+            <span>💰 Mais econômica</span>
+        </div>
+        <div class="fares" id="fares-volta"></div>
+        <div class="selection-note" id="note-volta"></div>
+        <div class="actions"><button class="btn secondary" data-go="1">Voltar</button><button class="btn"
+                id="next-volta" disabled>Ver resumo e pagamento</button></div>
+    </section>
+
+    <section class="page" id="page-3">
+        <h2>💳 Resumo, comparativo e parcelamento</h2>
+        <div class="pax-box"><strong>👥 Quantidade de passageiros</strong>
+            <div class="counter"><button type="button" id="minus" aria-label="Remover passageiro">−</button><span
+                    id="pax">1</span><button type="button" id="plus" aria-label="Adicionar passageiro">+</button></div>
+        </div>
+        <div class="summary-grid">
+            <div class="summary-card" id="your-summary"></div>
+            <div class="summary-card" id="latam-summary"></div>
+        </div>
+        <div class="comparison" id="comparison"></div>
+        <div class="payment-note"><strong>💳 Condições de pagamento</strong><br>Até 4x sem juros ou até 24x com
+            acréscimos. Os valores abaixo são recalculados conforme as tarifas e a quantidade de passageiros
+            selecionadas.</div>
+        <div class="installments">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Parcelas</th>
+                        <th>Valor da parcela</th>
+                        <th>Valor total</th>
+                    </tr>
+                </thead>
+                <tbody id="installment-body"></tbody>
+            </table>
+        </div>
+        <div class="actions"><button class="btn secondary" data-go="2">Alterar tarifa de volta</button><button
+                class="btn secondary" data-go="1">Alterar tarifa de ida</button></div>
+    </section>
+
+    <script>
+        const factors = [1.0000000000, 1.0000000000, 1.0000000000, 1.0000000000, 1.0571880344, 1.0719872144, 1.0869952783, 1.1022122260, 1.1176453443, 1.1332922043, 1.1491576636, 1.1652465801, 1.1815589538, 1.1981020714, 1.2148735038, 1.2318829667, 1.2491280312, 1.2666159840, 1.2843492538, 1.3023302697, 1.3205638893, 1.3390501127, 1.3577986554, 1.3768070885];
+        const fares = {
+            ida: {
+                light: { name: 'Light', price: 1997.29, latam: 2436.13, tag: 'Mais econômica', benefits: [['1 bolsa ou mochila de até 10 kg', 'Deve ser acomodada sob o assento da frente.'], ['1 mala de cabine de até 12 kg', 'Sujeita a despacho no portão de embarque.'], ['Remarcação permitida', 'Mediante taxa e diferença tarifária.']] },
+                standard: { name: 'Standard', price: 2237.29, latam: 2717.83, tag: 'Com bagagem despachada', benefits: [['1 bolsa ou mochila de até 10 kg', 'Deve ser acomodada sob o assento da frente.'], ['1 mala de cabine de até 12 kg', 'Sujeita a despacho no portão de embarque.'], ['1 bagagem despachada de até 23 kg', 'Limite de 158 cm lineares.'], ['Remarcação permitida', 'Mediante taxa e diferença tarifária.'], ['Solicitação de upgrade', 'Disponível para trechos elegíveis.']] }
+            },
+            volta: {
+                light: { name: 'Light', price: 2119.83, latam: 2558.67, tag: 'Mais econômica', benefits: [['1 bolsa ou mochila de até 10 kg', 'Deve ser acomodada sob o assento da frente.'], ['1 mala de cabine de até 12 kg', 'Sujeita a despacho no portão de embarque.'], ['Remarcação permitida', 'Mediante taxa e diferença tarifária.']] },
+                standard: { name: 'Standard', price: 2348.46, latam: 2840.37, tag: 'Com bagagem despachada', benefits: [['1 bolsa ou mochila de até 10 kg', 'Deve ser acomodada sob o assento da frente.'], ['1 mala de cabine de até 12 kg', 'Sujeita a despacho no portão de embarque.'], ['1 bagagem despachada de até 23 kg', 'Limite de 158 cm lineares.'], ['Remarcação permitida', 'Mediante taxa e diferença tarifária.'], ['Solicitação de upgrade', 'Disponível para trechos elegíveis.']] }
+            }
+        };
+        const state = { ida: null, volta: null, pax: 1 };
+        const money = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        function card(trip, key) {
+            const f = fares[trip][key];
+            return `<article class="fare ${key}" data-trip="${trip}" data-fare="${key}">
+                <div class="fare-head"><div class="fare-title-row">
+                <div class="fare-title"><span class="indicator">
+                    </span>${f.name}</div><span class="tag">${f.tag}</span>
+                    </div><div class="fare-price">${money(f.price)}</div>
+                    <div class="fare-sub">por passageiro</div>
+                    </div>
+                    <details>
+                        <summary>Ver o que está incluído</summary>
+                        <ul class="benefits">${f.benefits.map(b => `<li>
+                            <span class="check">✓</span><div><strong>${b[0]}</strong><small>${b[1]}</small>
+                                </div>
+                            </li>`).join('')}</ul></details><button class="choose" type="button" data-trip="${trip}" data-fare="${key}">Escolher</button></article>`
+        }
+        function renderCards() {
+            document.getElementById('fares-ida').innerHTML = card('ida', 'light') + card('ida', 'standard');
+            document.getElementById('fares-volta').innerHTML = card('volta', 'light') + card('volta', 'standard');
+            document.querySelectorAll('.choose').forEach(b => b.addEventListener('click', () => selectFare(b.dataset.trip, b.dataset.fare)))
+        }
+
+        function selectFare(trip, key) {
+            state[trip] = key;
+            document.querySelectorAll(`.fare[data-trip="${trip}"]`).forEach(c => {
+                const on = c.dataset.fare === key; c.classList.toggle('selected', on);
+                const b = c.querySelector('.choose'); b.classList.toggle('selected', on); b.textContent = on ? 'Selecionada' : 'Escolher'
+            });
+            document.getElementById(`note-${trip}`).textContent = `Tarifa ${fares[trip][key].name} selecionada: ${money(fares[trip][key].price)} por passageiro.`;
+            document.getElementById(trip === 'ida' ? 'next-ida' : 'next-volta').disabled = false
+            atualizarAcessoEtapas();
+        }
+
+        function go(step) {
+            // Não permite acessar a volta sem escolher a ida
+            if (step === 2 && !state.ida) {
+                return;
+            }
+
+            // Não permite acessar o resumo sem escolher ida e volta
+            if (step === 3 && (!state.ida || !state.volta)) {
+                return;
+            }
+
+            document.querySelectorAll(".page").forEach(function (pagina) {
+                pagina.classList.remove("active");
+            });
+
+            document
+                .getElementById("page-" + step)
+                .classList.add("active");
+
+            document
+                .querySelectorAll(".progress-item")
+                .forEach(function (item) {
+                    const numeroEtapa = Number(item.dataset.step);
+
+                    item.classList.toggle(
+                        "active",
+                        numeroEtapa === step
+                    );
+
+                    item.classList.toggle(
+                        "done",
+                        numeroEtapa < step
+                    );
+                });
+
+            if (step === 3) {
+                renderFinal();
+            }
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+
+        function renderFinal() {
+            if (!state.ida || !state.volta) return;
+            const a = fares.ida[state.ida], b = fares.volta[state.volta];
+            const unit = a.price + b.price, total = unit * state.pax;
+            const latUnit = a.latam + b.latam, latTotal = latUnit * state.pax;
+            const saving = latTotal - total; document.getElementById('pax').textContent = state.pax;
+
+            document.getElementById('your-summary').innerHTML = `
+                <h3>✈️ Emissão selecionada</h3>
+                <div class="summary-line">
+                    <span>Ida • ${a.name}</span>
+                    <strong>${money(a.price)}</strong>
+                </div>
+                <div class="summary-line">
+                    <span>Volta • ${b.name}</span>
+                    <strong>${money(b.price)}</strong>
+                </div>
+                <div class="summary-line">
+                    <span>Por passageiro</span>
+                    <strong>${money(unit)}</strong>
+                </div>
+                <div class="summary-line summary-total">
+                    <span>Total (${state.pax} passageiro${state.pax > 1 ? 's' : ''})</span>
+                    <span>${money(total)}</span>
+                </div>`
+                ;
+
+            document.getElementById('latam-summary').innerHTML = `
+                <h3>💵 Compra direta na LATAM</h3>
+                <div class="summary-line">
+                    <span>Ida • ${a.name}</span>
+                    <strong>${money(a.latam)}</strong>
+                </div>
+                <div class="summary-line">
+                    <span>Volta • ${b.name}</span>
+                    <strong>${money(b.latam)}</strong>
+                </div>
+                <div class="summary-line">
+                    <span>Por passageiro</span>
+                    <strong>${money(latUnit)}</strong>
+                </div>
+                <div class="summary-line summary-total">
+                    <span>Total (${state.pax} passageiro${state.pax > 1 ? 's' : ''})</span>
+                    <span>${money(latTotal)}</span>
+                </div>`
+                ;
+
+            document.getElementById('comparison').innerHTML = saving >= 0 ? `
+                <div class="saving">💎 Economia total: ${money(saving)}</div>
+                <div>Você economiza ${money(saving / state.pax)} por passageiro em comparação com as mesmas tarifas compradas diretamente na LATAM.</div>` : `
+                <div class="warning-saving">Neste cenário, a compra direta na LATAM fica ${money(Math.abs(saving))} mais barata.</div>`
+                ;
+
+            document.getElementById('installment-body').innerHTML = factors.map((factor, i) => {
+                const n = i + 1; const gross = total * factor;
+                return `<tr><td>${n}x${n <= 4 ? ' sem juros' : ''
+                    }
+                </td><td>${money(gross / n)}</td><td>${money(gross)}</td></tr>`
+            }).join('')
+        }
+        function atualizarAcessoEtapas() {
+            const etapas = document.querySelectorAll(".progress-item");
+            // A etapa de ida está sempre disponível
+            etapas[0].disabled = false;
+            // A volta só é liberada após selecionar a ida
+            etapas[1].disabled = !state.ida;
+            // O resumo só é liberado após selecionar ida e volta
+            etapas[2].disabled = !(state.ida && state.volta);
+        }
+
+        document.getElementById('next-ida').addEventListener('click', () => go(2));
+        document.getElementById('next-volta').addEventListener('click', () => go(3));
+        document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(Number(b.dataset.go))));
+        document.getElementById('minus').addEventListener('click', () => { state.pax = Math.max(1, state.pax - 1); renderFinal() });
+        document.getElementById('plus').addEventListener('click', () => { state.pax = Math.min(20, state.pax + 1); renderFinal() });
+        document
+            .querySelectorAll(".progress-item")
+            .forEach(function (botao) {
+                botao.addEventListener("click", function () {
+                    go(Number(botao.dataset.step));
+                });
+            });
+        renderCards();
+    </script>
+</body>
+
+</html>
